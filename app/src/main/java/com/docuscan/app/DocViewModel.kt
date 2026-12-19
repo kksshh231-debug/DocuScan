@@ -147,7 +147,7 @@ class DocViewModel(app: Application) : AndroidViewModel(app) {
     private fun ensureDocumentTitle() {
         if (documentTitle.isBlank()) {
             val ts = SimpleDateFormat("yyyy-MM-dd HH-mm", Locale.US).format(Date())
-            documentTitle = "Scan $ts"
+            documentTitle = "스캔 $ts"
         }
     }
 

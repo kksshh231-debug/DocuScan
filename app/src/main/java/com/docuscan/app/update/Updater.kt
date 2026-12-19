@@ -26,19 +26,26 @@ data class UpdateInfo(
 )
 
 /**
- * Checks the project's GitHub Releases for a newer build. Releases are published by CI with the
- * tag `v1.0.<build>`, matching the `1.0.<build>` version name baked into the APK, so the build
- * number embedded in the version name is enough to compare versions.
+ * Checks the project's GitHub Releases (kksshh231-debug/DocuScan, the Korean build) for a newer
+ * build. Releases are published by CI with the tag `v1.0.<build>-ko1`, matching the
+ * `1.0.<build>-ko1` version name baked into the APK, so the build number embedded in the version
+ * name is enough to compare versions.
  */
 object UpdateChecker {
 
-    const val REPO = "codegeasse1/DocuScan"
+    const val REPO = "kksshh231-debug/DocuScan"
     const val RELEASES_PAGE = "https://github.com/$REPO/releases"
     private const val LATEST_API = "https://api.github.com/repos/$REPO/releases/latest"
 
     /** The numeric build, taken from the "1.0.<n>" version name CI bakes in. */
-    fun currentBuildNumber(): Int =
-        BuildConfig.VERSION_NAME.substringAfterLast('.').toIntOrNull() ?: 0
+    fun currentBuildNumber(): Int = parseBuildNumber(BuildConfig.VERSION_NAME) ?: 0
+
+    /**
+     * Extracts the build number from "1.0.<n>" style names, tolerating a suffix such as the
+     * "-ko1" of this Korean build ("v1.0.12-ko1" -> 12).
+     */
+    private fun parseBuildNumber(name: String): Int? =
+        Regex("""^v?\d+\.\d+\.(\d+)""").find(name.trim())?.groupValues?.get(1)?.toIntOrNull()
 
     /**
      * Returns the latest release when it is newer than this build; null when already up to date,
@@ -47,7 +54,7 @@ object UpdateChecker {
     suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
         val json = runCatching { fetchJson(LATEST_API) }.getOrNull() ?: return@withContext null
         val tag = json.optString("tag_name")
-        val build = tag.substringAfterLast('.').toIntOrNull() ?: return@withContext null
+        val build = parseBuildNumber(tag) ?: return@withContext null
         if (build <= currentBuildNumber()) return@withContext null
 
         var apkUrl = ""
@@ -175,7 +182,7 @@ object ApkInstaller {
             if (code in 300..399) {
                 val location = conn.getHeaderField("Location")
                 conn.disconnect()
-                if (location.isNullOrBlank() || ++hops > 8) throw IllegalStateException("Bad redirect")
+                if (location.isNullOrBlank() || ++hops > 8) throw IllegalStateException("리디렉션 오류")
                 current = if (location.startsWith("http")) location else URL(URL(current), location).toString()
                 continue
             }

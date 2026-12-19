@@ -21,7 +21,7 @@ object A11y {
         if (tts == null) {
             tts = TextToSpeech(context.applicationContext) { status ->
                 ttsReady = status == TextToSpeech.SUCCESS
-                tts?.language = Locale.US
+                tts?.language = Locale.KOREAN
             }
         }
     }

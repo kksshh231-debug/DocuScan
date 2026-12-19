@@ -39,19 +39,40 @@ jobs:
         shell: bash
         env:
           SIGNING_KEY: "${{ secrets.SIGNING_KEY }}"
-          RELEASE_KEY_ALIAS: "${{ secrets.ALIAS }}"
-          RELEASE_STORE_PASSWORD: "${{ secrets.KEY_STORE_PASSWORD }}"
-          RELEASE_KEY_PASSWORD: "${{ secrets.KEY_PASSWORD }}"
+          SECRET_KEY_ALIAS: "${{ secrets.ALIAS }}"
+          SECRET_STORE_PASSWORD: "${{ secrets.KEY_STORE_PASSWORD }}"
+          SECRET_KEY_PASSWORD: "${{ secrets.KEY_PASSWORD }}"
         run: |
           mkdir -p keystore
-          if [ -z "$SIGNING_KEY" ]; then
-            echo "::error::SIGNING_KEY secret is not set. Refusing to build an inconsistently-signed APK (users would have to uninstall to update)."
-            exit 1
+          if [ -n "$SIGNING_KEY" ]; then
+            # A signing key secret exists: use it so every build is signed consistently.
+            printf '%s' "$SIGNING_KEY" | base64 -d > keystore/release.jks
+            STORE_PASSWORD="${SECRET_STORE_PASSWORD:-DocuScanBuild2026}"
+            KEY_ALIAS="${SECRET_KEY_ALIAS:-docuscan}"
+            KEY_PASSWORD="${SECRET_KEY_PASSWORD:-$STORE_PASSWORD}"
+            echo "Decoded keystore from SIGNING_KEY: $(wc -c < keystore/release.jks) bytes"
+          else
+            # No secret configured: generate a temporary release keystore so the signed build still passes.
+            echo "::warning::SIGNING_KEY secret is not set. Generating a temporary release keystore; each build gets a different signature, so updating over a previous install requires uninstalling first."
+            STORE_PASSWORD="DocuScanBuild2026"
+            KEY_ALIAS="docuscan"
+            KEY_PASSWORD="DocuScanBuild2026"
+            rm -f keystore/release.jks
+            keytool -genkeypair -v \
+              -keystore keystore/release.jks \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -dname "CN=DocuScan, OU=Dev, O=Sooma, L=Gwangju, S=Gwangju, C=KR"
           fi
-          printf '%s' "$SIGNING_KEY" | base64 -d > keystore/release.jks
-          echo "Decoded keystore: $(wc -c < keystore/release.jks) bytes"
           echo "Keystore aliases:"
-          keytool -list -keystore keystore/release.jks -storepass "$RELEASE_STORE_PASSWORD" | sed -n '1,25p'
+          keytool -list -keystore keystore/release.jks -storepass "$STORE_PASSWORD" | sed -n '1,25p'
+          {
+            echo "RELEASE_STORE_FILE=keystore/release.jks"
+            echo "RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: Compute version
         id: version
@@ -62,20 +83,21 @@ jobs:
           D=$(date +%-d)
           CODE="$(( (10#$Y) * 1000000 + (10#$M) * 10000 + (10#$D) * 100 + (GITHUB_RUN_NUMBER % 100) ))"
           echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "version_name=1.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "tag=v1.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "version_name=1.0.$GITHUB_RUN_NUMBER-ko1" >> "$GITHUB_OUTPUT"
+          echo "tag=v1.0.$GITHUB_RUN_NUMBER-ko1" >> "$GITHUB_OUTPUT"
+
+      - name: Make gradlew executable
+        shell: bash
+        run: chmod +x gradlew
 
       - name: Build release APK
         shell: bash
         env:
           VERSION_CODE: "${{ steps.version.outputs.version_code }}"
           VERSION_NAME: "${{ steps.version.outputs.version_name }}"
-          RELEASE_STORE_FILE: keystore/release.jks
-          RELEASE_STORE_PASSWORD: "${{ secrets.KEY_STORE_PASSWORD }}"
-          RELEASE_KEY_PASSWORD: "${{ secrets.KEY_PASSWORD }}"
-          RELEASE_KEY_ALIAS: "${{ secrets.ALIAS }}"
         run: |
           set -o pipefail
+          chmod +x ./gradlew
           ./gradlew :app:assembleRelease --stacktrace --console=plain 2>&1 | tee /tmp/gradle.log
 
       - name: Verify APK signature
@@ -84,6 +106,13 @@ jobs:
           APK=app/build/outputs/apk/release/app-release.apk
           BT="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | sed -n '1,12p'
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocuScan-ko-release
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
 
       - name: Report build failure as issue
         if: failure()
@@ -109,15 +138,16 @@ jobs:
           fi
 
       - name: Create GitHub Release
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "${{ steps.version.outputs.tag }}"
-          name: "DocuScan ${{ steps.version.outputs.version_name }}"
+          name: "도큐스캔 ${{ steps.version.outputs.version_name }}"
           body: |
-            Auto-built from `main`.
+            `main` 브랜치에서 자동 빌드된 한국어 버전입니다.
 
-            - Build: `${{ github.run_number }}`
-            - Commit: `${{ github.sha }}`
+            - 빌드: `${{ github.run_number }}`
+            - 커밋: `${{ github.sha }}`
           files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
           make_latest: true

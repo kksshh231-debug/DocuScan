@@ -37,7 +37,7 @@ object PdfExporter {
 
         for (idx in 0 until pageCount) {
             if (isCancelled?.invoke() == true) {
-                throw InterruptedException("Export cancelled")
+                throw InterruptedException("내보내기가 취소되었습니다")
             }
             onProgress?.invoke(idx + 1, pageCount)
 

@@ -140,7 +140,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     uris.mapNotNull { BitmapUtil.loadFromUri(context, it, DocViewModel.MAX_IMPORT_DIM) }
                 }
                 if (bitmaps.isNotEmpty()) vm.addBitmaps(bitmaps)
-                else snackbar.showSnackbar("Couldn't load those images")
+                else snackbar.showSnackbar("이미지를 불러올 수 없습니다")
             }
         }
     }
@@ -231,7 +231,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             exporting = false
             exportCancelFlag = null
             if (res.cancelled) {
-                snackbar.showSnackbar("Export cancelled")
+                snackbar.showSnackbar("내보내기를 취소했습니다")
                 return@launch
             }
             val where = when (format) {
@@ -239,13 +239,13 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 else -> "Download/DocuScan"
             }
             val what = when (format) {
-                "both" -> "PDF + JPGs"
+                "both" -> "PDF + JPG"
                 "pdf" -> "PDF"
                 "jpg" -> "JPGs"
-                else -> "Document"
+                else -> "문서"
             }
-            val inbox = if (vm.settings.inboxEnabled) " + inbox" else ""
-            snackbar.showSnackbar("Saved $what to $where$inbox")
+            val inbox = if (vm.settings.inboxEnabled) " + 받은 문서함" else ""
+            snackbar.showSnackbar("$what 파일을 $where$inbox 에 저장했습니다")
             vm.newDoc()
             vm.selectTab(com.docuscan.app.Tab.Documents)
         }
@@ -301,24 +301,24 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         var draftTitle by remember { mutableStateOf(vm.documentTitle) }
         AlertDialog(
             onDismissRequest = { renameDialog = false },
-            title = { Text("Document name") },
+            title = { Text("문서 이름") },
             text = {
                 OutlinedTextField(
                     value = draftTitle,
                     onValueChange = { draftTitle = it },
                     singleLine = true,
-                    label = { Text("Title") },
+                    label = { Text("제목") },
                     modifier = Modifier.fillMaxWidth()
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    vm.updateDocumentTitle(draftTitle.trim().ifBlank { "Scan" })
+                    vm.updateDocumentTitle(draftTitle.trim().ifBlank { "스캔" })
                     renameDialog = false
-                }) { Text("Save") }
+                }) { Text("저장") }
             },
             dismissButton = {
-                TextButton(onClick = { renameDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { renameDialog = false }) { Text("취소") }
             }
         )
     }
@@ -337,14 +337,14 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
     if (addDialog) {
         AlertDialog(
             onDismissRequest = { addDialog = false },
-            title = { Text("Add a page") },
+            title = { Text("페이지 추가") },
             text = {
                 Column {
-                    Text("Scan another page with the camera, or import images from your gallery.")
+                    Text("카메라로 페이지를 더 스캔하거나 갤러리에서 이미지를 가져오세요.")
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Use camera automatically for this session",
+                            "이번 실행 동안 카메라 자동 사용",
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -354,7 +354,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                         )
                     }
                     Text(
-                        "Until you close DocuScan.",
+                        "도큐스캔을 종료할 때까지 적용됩니다.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -369,7 +369,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     }) {
                         Icon(AppIcons.Camera, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Camera")
+                        Text("카메라")
                     }
                     TextButton(onClick = {
                         addDialog = false
@@ -377,12 +377,12 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     }) {
                         Icon(AppIcons.Gallery, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Gallery")
+                        Text("갤러리")
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { addDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { addDialog = false }) { Text("취소") }
             }
         )
     }
@@ -390,17 +390,17 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
     if (discardDialog) {
         AlertDialog(
             onDismissRequest = { discardDialog = false },
-            title = { Text("Discard this scan?") },
-            text = { Text("All ${vm.pages.size} current page${if (vm.pages.size > 1) "s" else ""} in this draft will be deleted.") },
+            title = { Text("이 스캔을 삭제할까요?") },
+            text = { Text("임시 저장된 ${vm.pages.size}페이지가 모두 삭제됩니다.") },
             confirmButton = {
                 TextButton(onClick = {
                     discardDialog = false
                     vm.newDoc()
                     vm.selectTab(com.docuscan.app.Tab.Home)
-                }) { Text("Discard", color = MaterialTheme.colorScheme.error) }
+                }) { Text("삭제", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { discardDialog = false }) { Text("Keep editing") }
+                TextButton(onClick = { discardDialog = false }) { Text("계속 편집") }
             }
         )
     }
@@ -416,19 +416,19 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
     if (exporting) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Exporting document…") },
+            title = { Text("문서 내보내는 중…") },
             text = {
                 Column {
                     val tot = exportTotal.coerceAtLeast(1)
                     val prog = (exportCurrent.toFloat() / tot).coerceIn(0f, 1f)
-                    Text("Processing page $exportCurrent of $tot")
+                    Text("${tot}페이지 중 ${exportCurrent}페이지 처리 중")
                     Spacer(Modifier.height(10.dp))
                     LinearProgressIndicator(progress = { prog }, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { exportCancelFlag?.set(true) }) { Text("Cancel") }
+                TextButton(onClick = { exportCancelFlag?.set(true) }) { Text("취소") }
             }
         )
     }
@@ -442,7 +442,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { if (vm.pages.isNotEmpty()) discardDialog = true else vm.selectTab(com.docuscan.app.Tab.Home) }) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                Icon(Icons.Default.ArrowBack, contentDescription = "뒤로")
             }
             Column(
                 Modifier
@@ -453,7 +453,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        vm.documentTitle.ifBlank { "Untitled Scan" },
+                        vm.documentTitle.ifBlank { "제목 없는 스캔" },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -463,31 +463,31 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     Spacer(Modifier.width(4.dp))
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = "Rename",
+                        contentDescription = "이름 변경",
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
-                    "Page ${vm.selectedPage + 1} of ${vm.pages.size} · Tap to manage",
+                    "${vm.selectedPage + 1} / ${vm.pages.size} 페이지 · 눌러서 관리",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { pageManagerOpen = true }
                 )
             }
             IconButton(onClick = { sharePdf() }) {
-                Icon(Icons.Default.Share, contentDescription = "Share")
+                Icon(Icons.Default.Share, contentDescription = "공유")
             }
             Box {
                 IconButton(onClick = { saveMenu = true }) {
-                    Icon(Icons.Default.CheckCircle, contentDescription = "Save")
+                    Icon(Icons.Default.CheckCircle, contentDescription = "저장")
                 }
                 DropdownMenu(expanded = saveMenu, onDismissRequest = { saveMenu = false }) {
-                    DropdownMenuItem(text = { Text("Save PDF + JPG") }, onClick = { saveMenu = false; doExport("both") })
-                    DropdownMenuItem(text = { Text("Save as PDF") }, onClick = { saveMenu = false; doExport("pdf") })
-                    DropdownMenuItem(text = { Text("Save as JPG") }, onClick = { saveMenu = false; doExport("jpg") })
+                    DropdownMenuItem(text = { Text("PDF + JPG로 저장") }, onClick = { saveMenu = false; doExport("both") })
+                    DropdownMenuItem(text = { Text("PDF로 저장") }, onClick = { saveMenu = false; doExport("pdf") })
+                    DropdownMenuItem(text = { Text("JPG로 저장") }, onClick = { saveMenu = false; doExport("jpg") })
                     DropdownMenuItem(
-                        text = { Text("Save JPG (options…)") },
+                        text = { Text("JPG로 저장 (옵션…)") },
                         onClick = { saveMenu = false; jpgOptions = true }
                     )
                 }
@@ -530,7 +530,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             if (displayBmp != null) {
                 Image(
                     bitmap = displayBmp.asImageBitmap(),
-                    contentDescription = "Scanned page",
+                    contentDescription = "스캔한 페이지",
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(8.dp)
@@ -571,7 +571,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                         }
                 ) {
                     Text(
-                        if (comparingOriginal) "Original" else "Hold: Compare",
+                        if (comparingOriginal) "원본" else "길게 눌러 비교",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelSmall
                     )
@@ -588,34 +588,34 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ActionButton("Crop", AppIcons.Crop) { openCropForCurrentPage() }
-                ActionButton("Rotate", Icons.Default.Refresh) { vm.rotateSelected() }
-                ActionButton("Level", AppIcons.Ocr) {
+                ActionButton("자르기", AppIcons.Crop) { openCropForCurrentPage() }
+                ActionButton("회전", Icons.Default.Refresh) { vm.rotateSelected() }
+                ActionButton("수평 보정", AppIcons.Ocr) {
                     vm.straightenSelected { leveled ->
                         scope.launch {
-                            snackbar.showSnackbar(if (leveled) "Page straightened" else "Page is already level")
+                            snackbar.showSnackbar(if (leveled) "페이지를 똑바로 폈습니다" else "이미 수평입니다")
                         }
                     }
                 }
-                ActionButton("Split", AppIcons.Gallery) {
+                ActionButton("분할", AppIcons.Gallery) {
                     vm.splitSelectedSpread()
-                    scope.launch { snackbar.showSnackbar("Split 2-page spread into Left & Right") }
+                    scope.launch { snackbar.showSnackbar("펼침면 2쪽을 왼쪽·오른쪽으로 나눴습니다") }
                 }
-                ActionButton("Delete", Icons.Default.Delete) { vm.removePage(vm.selectedPage) }
+                ActionButton("삭제", Icons.Default.Delete) { vm.removePage(vm.selectedPage) }
             }
 
             if (showAdjust) {
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Brightness", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                    TextButton(onClick = { vm.resetAdjustments(applyToAll) }) { Text("Reset") }
+                    Text("밝기", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                    TextButton(onClick = { vm.resetAdjustments(applyToAll) }) { Text("초기화") }
                 }
                 Slider(
                     value = page.brightness,
                     onValueChange = { vm.setBrightness(it, applyToAll) },
                     valueRange = -1f..1f
                 )
-                Text("Contrast", style = MaterialTheme.typography.labelMedium)
+                Text("대비", style = MaterialTheme.typography.labelMedium)
                 Slider(
                     value = page.contrast,
                     onValueChange = { vm.setContrast(it, applyToAll) },
@@ -626,7 +626,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             if (vm.pages.size > 1) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Apply filters & adjustments to all ${vm.pages.size} pages",
+                        "필터와 조정을 ${vm.pages.size}페이지 전체에 적용",
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.labelMedium
                     )
@@ -645,7 +645,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 FilterChip(
                     selected = showAdjust,
                     onClick = { showAdjust = !showAdjust },
-                    label = { Text("Adjust") },
+                    label = { Text("조정") },
                     leadingIcon = {
                         Icon(
                             AppIcons.Tune,
@@ -710,7 +710,7 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
             ) {
                 Text(
-                    "Pages (${vm.pages.size}) ▾",
+                    "페이지 (${vm.pages.size}) ▾",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -724,14 +724,14 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     } else {
                         scope.launch {
                             snackbar.showSnackbar(
-                                if (vm.pages.size <= 1) "Add more pages to reorder them"
-                                else "This is already the first page"
+                                if (vm.pages.size <= 1) "순서를 바꾸려면 페이지를 더 추가하세요"
+                                else "이미 첫 번째 페이지입니다"
                             )
                         }
                     }
                 }
             ) {
-                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Move page left")
+                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "페이지를 왼쪽으로 이동")
             }
             IconButton(
                 onClick = {
@@ -740,17 +740,17 @@ fun EditorScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     } else {
                         scope.launch {
                             snackbar.showSnackbar(
-                                if (vm.pages.size <= 1) "Add more pages to reorder them"
-                                else "This is already the last page"
+                                if (vm.pages.size <= 1) "순서를 바꾸려면 페이지를 더 추가하세요"
+                                else "이미 마지막 페이지입니다"
                             )
                         }
                     }
                 }
             ) {
-                Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Move page right")
+                Icon(Icons.Default.KeyboardArrowRight, contentDescription = "페이지를 오른쪽으로 이동")
             }
             IconButton(onClick = { vm.removePage(vm.selectedPage) }, enabled = vm.pages.isNotEmpty()) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete page", tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Default.Delete, contentDescription = "페이지 삭제", tint = MaterialTheme.colorScheme.error)
             }
         }
 
@@ -809,7 +809,7 @@ private fun PageStripTile(
         if (thumb != null) {
             Image(
                 bitmap = thumb!!.asImageBitmap(),
-                contentDescription = "Page ${index + 1}",
+                contentDescription = "${index + 1}페이지",
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
@@ -854,16 +854,16 @@ private fun PageManagerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "All Pages (${vm.pages.size})",
+                        "전체 페이지 (${vm.pages.size})",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Row {
-                        TextButton(onClick = { vm.reversePageOrder() }) { Text("Reverse") }
+                        TextButton(onClick = { vm.reversePageOrder() }) { Text("순서 뒤집기") }
                         TextButton(onClick = {
                             selectMode = !selectMode
                             if (!selectMode) selectedSet.clear()
-                        }) { Text(if (selectMode) "Done" else "Select") }
+                        }) { Text(if (selectMode) "완료" else "선택") }
                     }
                 }
 
@@ -878,7 +878,7 @@ private fun PageManagerDialog(
                         onValueChange = { jumpText = it.filter(Char::isDigit) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        label = { Text("Jump to page (1–${vm.pages.size})") },
+                        label = { Text("페이지로 이동 (1–${vm.pages.size})") },
                         modifier = Modifier.weight(1f)
                     )
                     Button(
@@ -889,7 +889,7 @@ private fun PageManagerDialog(
                             }
                         },
                         enabled = (jumpText.toIntOrNull() ?: 0) in 1..vm.pages.size
-                    ) { Text("Go") }
+                    ) { Text("이동") }
                 }
 
                 if (selectMode && selectedSet.isNotEmpty()) {
@@ -899,14 +899,14 @@ private fun PageManagerDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("${selectedSet.size} selected", style = MaterialTheme.typography.labelLarge)
+                        Text("${selectedSet.size}개 선택됨", style = MaterialTheme.typography.labelLarge)
                         TextButton(onClick = {
                             vm.removePages(selectedSet.keys.toSet())
                             selectedSet.clear()
                             selectMode = false
                             if (vm.pages.isEmpty()) onDismiss()
                         }) {
-                            Text("Delete selected", color = MaterialTheme.colorScheme.error)
+                            Text("선택 삭제", color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -951,7 +951,7 @@ private fun PageManagerDialog(
                             if (thumb != null) {
                                 Image(
                                     bitmap = thumb!!.asImageBitmap(),
-                                    contentDescription = "Page ${idx + 1}",
+                                    contentDescription = "${idx + 1}페이지",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
@@ -983,7 +983,7 @@ private fun PageManagerDialog(
 
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("Close") }
+                    TextButton(onClick = onDismiss) { Text("닫기") }
                 }
             }
         }
@@ -1022,7 +1022,7 @@ private fun AddPageTile(onClick: () -> Unit) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text("Add", style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+            Text("추가", style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
         }
     }
 }
@@ -1032,17 +1032,17 @@ private fun JpgOptionsDialog(vm: DocViewModel, onExport: () -> Unit, onDismiss: 
     val s = vm.settings
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("JPG export options") },
+        title = { Text("JPG 내보내기 옵션") },
         text = {
             Column {
-                Text("Quality", style = MaterialTheme.typography.labelMedium)
+                Text("품질", style = MaterialTheme.typography.labelMedium)
                 Slider(
                     value = s.jpegQuality.toFloat(),
                     onValueChange = { vm.updateSettings(s.copy(jpegQuality = it.toInt())) },
                     valueRange = 90f..100f
                 )
                 Text(
-                    "${s.jpegQuality}% — 100% keeps maximum quality",
+                    "${s.jpegQuality}% — 100%는 최고 품질 유지",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1051,18 +1051,18 @@ private fun JpgOptionsDialog(vm: DocViewModel, onExport: () -> Unit, onDismiss: 
                     FilterChip(
                         selected = s.jpegColor,
                         onClick = { vm.updateSettings(s.copy(jpegColor = true)) },
-                        label = { Text("Color") }
+                        label = { Text("컬러") }
                     )
                     Spacer(Modifier.width(8.dp))
                     FilterChip(
                         selected = !s.jpegColor,
                         onClick = { vm.updateSettings(s.copy(jpegColor = false)) },
-                        label = { Text("Black & white") }
+                        label = { Text("흑백") }
                     )
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onExport) { Text("Export") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        confirmButton = { TextButton(onClick = onExport) { Text("내보내기") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } }
     )
 }

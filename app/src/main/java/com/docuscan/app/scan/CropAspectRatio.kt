@@ -7,14 +7,14 @@ package com.docuscan.app.scan
  * enforce a concrete short/long ratio at warp time; CUSTOM uses a user ratio.
  */
 enum class CropAspectRatio(val label: String) {
-    AUTO("Auto"),
-    ORIGINAL("Original"),
+    AUTO("자동"),
+    ORIGINAL("원본"),
     A3("A3"),
     A4("A4"),
     A5("A5"),
-    US_LETTER("Letter"),
-    LEGAL("Legal"),
-    CUSTOM("Custom");
+    US_LETTER("레터"),
+    LEGAL("리걸"),
+    CUSTOM("사용자 지정");
 
     private val DIN_A = 1.0 / Math.sqrt(2.0)
     private val LETTER = 8.5 / 11.0

@@ -85,7 +85,7 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            "Documents",
+            "문서",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 12.dp)
@@ -95,7 +95,7 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("Search titles…") }
+            placeholder = { Text("제목 검색…") }
         )
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -104,25 +104,25 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             androidx.compose.material3.FilterChip(
                 selected = sortBy == "newest",
                 onClick = { sortBy = "newest" },
-                label = { Text("Newest") }
+                label = { Text("최신순") }
             )
             androidx.compose.material3.FilterChip(
                 selected = sortBy == "name",
                 onClick = { sortBy = "name" },
-                label = { Text("Name") }
+                label = { Text("이름순") }
             )
             androidx.compose.material3.FilterChip(
                 selected = sortBy == "pages",
                 onClick = { sortBy = "pages" },
-                label = { Text("Pages") }
+                label = { Text("페이지순") }
             )
         }
         Spacer(Modifier.height(8.dp))
         if (docs.isEmpty()) {
             EmptyState(
                 Icons.Default.DateRange,
-                "No documents yet",
-                "Scan or import your first document from the Home tab.",
+                "아직 문서가 없습니다",
+                "홈 탭에서 첫 문서를 스캔하거나 가져와 보세요.",
                 Modifier.fillMaxSize()
             )
         } else {
@@ -139,7 +139,7 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                         onRename = { renaming = doc },
                         onDelete = {
                             vm.deleteDoc(doc.id)
-                            scope.launch { snackbar.showSnackbar("Document deleted") }
+                            scope.launch { snackbar.showSnackbar("문서를 삭제했습니다") }
                         }
                     )
                 }
@@ -151,23 +151,23 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         var newName by remember(doc.id) { mutableStateOf(doc.title) }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Rename document") },
+            title = { Text("문서 이름 변경") },
             text = {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
                     singleLine = true,
-                    label = { Text("Title") }
+                    label = { Text("제목") }
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     vm.renameDoc(doc.id, newName)
                     renaming = null
-                }) { Text("Save") }
+                }) { Text("저장") }
             },
             dismissButton = {
-                TextButton(onClick = { renaming = null }) { Text("Cancel") }
+                TextButton(onClick = { renaming = null }) { Text("취소") }
             }
         )
     }
@@ -185,7 +185,7 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             onDelete = {
                 viewing = null
                 vm.deleteDoc(doc.id)
-                scope.launch { snackbar.showSnackbar("Document deleted") }
+                scope.launch { snackbar.showSnackbar("문서를 삭제했습니다") }
             },
             onOpenPdf = {
                 doc.pdfUri?.let { ShareUtil.openUri(context, android.net.Uri.parse(it), "application/pdf") }
@@ -199,7 +199,7 @@ fun DocumentsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
 private fun DocCard(doc: DocRecord, onClick: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val fmt = remember { SimpleDateFormat("MMM d, yyyy", Locale.US) }
+    val fmt = remember { SimpleDateFormat("yyyy년 M월 d일", Locale.KOREA) }
 
     Card(
         modifier = Modifier
@@ -238,22 +238,22 @@ private fun DocCard(doc: DocRecord, onClick: () -> Unit, onRename: () -> Unit, o
                     color = Color.Black.copy(alpha = 0.55f)
                 ) {
                     IconButton(onClick = { menu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.MoreVert, contentDescription = "옵션", tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Rename") }, onClick = {
+                    DropdownMenuItem(text = { Text("이름 변경") }, onClick = {
                         menu = false
                         onRename()
                     })
-                    DropdownMenuItem(text = { Text("Share") }, onClick = {
+                    DropdownMenuItem(text = { Text("공유") }, onClick = {
                         menu = false
                         when {
                             doc.pdfUri != null -> ShareUtil.shareUri(context, android.net.Uri.parse(doc.pdfUri), "application/pdf")
                             doc.jpgUris.isNotEmpty() -> ShareUtil.shareUri(context, android.net.Uri.parse(doc.jpgUris[0]), "image/jpeg")
                         }
                     })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = {
+                    DropdownMenuItem(text = { Text("삭제") }, onClick = {
                         menu = false
                         onDelete()
                     })
@@ -268,7 +268,7 @@ private fun DocCard(doc: DocRecord, onClick: () -> Unit, onRename: () -> Unit, o
                 maxLines = 1
             )
             Text(
-                "${fmt.format(Date(doc.timestamp))} • ${doc.pageCount} page${if (doc.pageCount > 1) "s" else ""} • ${formatLabel(doc.format)}",
+                "${fmt.format(Date(doc.timestamp))} • ${doc.pageCount}페이지 • ${formatLabel(doc.format)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -296,7 +296,7 @@ private fun DocViewerDialog(
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                "${doc.pageCount} page${if (doc.pageCount > 1) "s" else ""}",
+                "${doc.pageCount}페이지",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -314,7 +314,7 @@ private fun DocViewerDialog(
                 }
             } else {
                 Text(
-                    "This document was exported as PDF only.",
+                    "이 문서는 PDF로만 내보냈습니다.",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
@@ -322,12 +322,12 @@ private fun DocViewerDialog(
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (doc.pdfUri != null) {
-                    TextButton(onClick = onOpenPdf) { Text("Open PDF") }
+                    TextButton(onClick = onOpenPdf) { Text("PDF 열기") }
                 }
-                TextButton(onClick = onShare) { Text("Share") }
-                TextButton(onClick = onDelete) { Text("Delete") }
+                TextButton(onClick = onShare) { Text("공유") }
+                TextButton(onClick = onDelete) { Text("삭제") }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text("닫기") }
             }
         }
     }

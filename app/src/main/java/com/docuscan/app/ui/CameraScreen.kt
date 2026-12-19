@@ -119,7 +119,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     modifier = Modifier.size(56.dp)
                 )
                 Text(
-                    "Camera permission is required to scan documents",
+                    "문서를 스캔하려면 카메라 권한이 필요합니다",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
                 )
@@ -129,7 +129,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     color = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ) {
-                    Text("Grant permission", Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+                    Text("권한 허용", Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
                 }
             }
         }
@@ -205,7 +205,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 val rot = image.imageInfo.rotationDegrees
                 image.close()
 
-                A11y.speak("Page captured")
+                A11y.speak("페이지를 촬영했습니다")
                 mainExecutor.execute {
                     capturing = false
                     lastAutoCaptureMs = System.currentTimeMillis()
@@ -220,10 +220,10 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             }
 
             override fun onError(exception: ImageCaptureException) {
-                A11y.speak("Capture failed")
+                A11y.speak("촬영에 실패했습니다")
                 mainExecutor.execute {
                     capturing = false
-                    scope.launch { snackbar.showSnackbar("Capture failed") }
+                    scope.launch { snackbar.showSnackbar("촬영에 실패했습니다") }
                 }
             }
         })
@@ -302,7 +302,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 cameraRef.value = cam
                 providerRef.value = provider
             } catch (e: Exception) {
-                scope.launch { snackbar.showSnackbar("Camera error: ${e.message}") }
+                scope.launch { snackbar.showSnackbar("카메라 오류: ${e.message}") }
             }
         }, ContextCompat.getMainExecutor(context))
     }
@@ -329,7 +329,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         A11y.captureHandler = { capture() }
         A11y.active = vm.settings.accessibilityEnabled
         if (vm.settings.accessibilityEnabled) {
-            A11y.speak("Camera open. Press the volume button to capture.")
+            A11y.speak("카메라가 열렸습니다. 볼륨 버튼을 눌러 촬영하세요.")
         }
         onDispose {
             A11y.active = false
@@ -428,7 +428,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { vm.closeCamera() }) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Close", tint = Color.White)
+                    Icon(Icons.Default.ArrowBack, contentDescription = "닫기", tint = Color.White)
                 }
 
                 // Overhead level indicator pill
@@ -438,7 +438,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     contentColor = Color.White
                 ) {
                     Text(
-                        if (levelGood) "Level ✓" else "Tilt ${tiltDegrees.toInt()}°",
+                        if (levelGood) "수평 ✓" else "기울기 ${tiltDegrees.toInt()}°",
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium
@@ -447,13 +447,13 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     val flashLabel = when (flashMode) {
-                        1 -> "Flash"
-                        2 -> "Torch"
-                        else -> "Off"
+                        1 -> "플래시"
+                        2 -> "손전등"
+                        else -> "끔"
                     }
                     PillButton(flashLabel, active = flashMode != 0) { flashMode = (flashMode + 1) % 3 }
-                    PillButton("Grid", active = showGrid) { showGrid = !showGrid }
-                    PillButton("Flip") {
+                    PillButton("격자", active = showGrid) { showGrid = !showGrid }
+                    PillButton("전환") {
                         lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
                             CameraSelector.LENS_FACING_FRONT
                         } else {
@@ -471,15 +471,15 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PillButton(if (batchMode) "Batch Book" else "Single", active = batchMode) {
+                PillButton(if (batchMode) "책 연속 스캔" else "한 장", active = batchMode) {
                     batchMode = !batchMode
                 }
                 Spacer(w = 6)
-                PillButton("Auto-Crop", active = autoCrop) { autoCrop = !autoCrop }
+                PillButton("자동 자르기", active = autoCrop) { autoCrop = !autoCrop }
                 Spacer(w = 6)
-                PillButton("Auto-Snap", active = autoCapture) { autoCapture = !autoCapture }
+                PillButton("자동 촬영", active = autoCapture) { autoCapture = !autoCapture }
                 Spacer(w = 6)
-                PillButton("2-Page", active = splitSpread) { splitSpread = !splitSpread }
+                PillButton("2쪽 분할", active = splitSpread) { splitSpread = !splitSpread }
             }
         }
 
@@ -518,7 +518,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                                 Spacer(w = 4)
                             }
                             Text(
-                                "${vm.pages.size}p",
+                                "${vm.pages.size}쪽",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
                             )
@@ -557,7 +557,7 @@ fun CameraScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                         contentColor = Color.White
                     ) {
                         Text(
-                            "Done",
+                            "완료",
                             Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold

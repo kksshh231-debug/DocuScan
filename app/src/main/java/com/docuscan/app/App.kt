@@ -102,20 +102,20 @@ private fun BottomBar(vm: DocViewModel) {
         NavigationBarItem(
             selected = vm.tab == Tab.Home,
             onClick = { vm.selectTab(Tab.Home) },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-            label = { Text("Home") }
+            icon = { Icon(Icons.Default.Home, contentDescription = "홈") },
+            label = { Text("홈") }
         )
         NavigationBarItem(
             selected = vm.tab == Tab.Documents,
             onClick = { vm.selectTab(Tab.Documents) },
-            icon = { Icon(Icons.Default.List, contentDescription = "Documents") },
-            label = { Text("Documents") }
+            icon = { Icon(Icons.Default.List, contentDescription = "문서") },
+            label = { Text("문서") }
         )
         NavigationBarItem(
             selected = vm.tab == Tab.Settings,
             onClick = { vm.selectTab(Tab.Settings) },
-            icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-            label = { Text("Settings") }
+            icon = { Icon(Icons.Default.Settings, contentDescription = "설정") },
+            label = { Text("설정") }
         )
     }
 }

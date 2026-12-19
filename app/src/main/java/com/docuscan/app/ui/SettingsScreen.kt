@@ -59,7 +59,7 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             } catch (e: Exception) {
             }
             vm.updateSettings(vm.settings.copy(inboxUri = uri.toString(), inboxEnabled = true))
-            scope.launch { snackbar.showSnackbar("Inbox folder set") }
+            scope.launch { snackbar.showSnackbar("받은 문서함 폴더를 설정했습니다") }
         }
     }
 
@@ -70,15 +70,15 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             .padding(16.dp)
     ) {
         Text(
-            "Settings",
+            "설정",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
-        SectionTitle("Default filter for new pages")
+        SectionTitle("새 페이지 기본 필터")
         Text(
-            "Applied to every new page. You can still change it per page in the editor.",
+            "모든 새 페이지에 적용됩니다. 편집기에서 페이지별로 바꿀 수도 있습니다.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -94,15 +94,15 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Camera & Book Scanning")
+        SectionTitle("카메라 및 책 스캔")
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Auto-crop & straighten on capture", style = MaterialTheme.typography.bodyMedium)
+                Text("촬영 시 자동 자르기 및 똑바로 펴기", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Automatically detects page corners, flattens perspective, and straightens text right after shutter.",
+                    "촬영 직후 페이지 모서리를 자동으로 감지하고 원근을 바로잡아 글자를 똑바로 펴 줍니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -118,9 +118,9 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Auto-capture when steady", style = MaterialTheme.typography.bodyMedium)
+                Text("흔들림 없으면 자동 촬영", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Automatically takes a photo when the document stays steady inside the frame.",
+                    "문서가 프레임 안에서 움직이지 않으면 자동으로 촬영합니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -136,9 +136,9 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("2-page book spread split by default", style = MaterialTheme.typography.bodyMedium)
+                Text("책 펼침면 2쪽 분할을 기본으로", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Splits landscape two-page book photos down the center gutter into two separate pages.",
+                    "가로로 찍은 책 두 쪽 사진을 가운데 제본선 기준으로 두 페이지로 나눕니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -150,19 +150,19 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Auto-enhance")
+        SectionTitle("자동 보정")
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Automatically brighten and level every page",
+                    "모든 페이지를 자동으로 밝게 하고 레벨 보정",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "Runs on-device with a fast levels stretch, so pages look cleaner as you edit and are enhanced when exported. No measurable impact on speed or battery.",
+                    "기기 안에서 빠른 레벨 스트레치로 처리하므로 편집할 때 페이지가 더 깔끔하게 보이고 내보낼 때도 보정이 적용됩니다. 속도와 배터리에는 눈에 띄는 영향이 없습니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
@@ -175,30 +175,30 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Export format")
+        SectionTitle("내보내기 형식")
         RadioRow(
             label = "PDF + JPG",
-            hint = "Best of both worlds",
+            hint = "두 형식을 모두 저장",
             selected = s.format == "both",
             onClick = { vm.updateSettings(s.copy(format = "both")) }
         )
         RadioRow(
-            label = "PDF only",
-            hint = "Single multi-page file",
+            label = "PDF만",
+            hint = "여러 페이지를 파일 하나로",
             selected = s.format == "pdf",
             onClick = { vm.updateSettings(s.copy(format = "pdf")) }
         )
         RadioRow(
-            label = "JPG only",
-            hint = "One image per page",
+            label = "JPG만",
+            hint = "페이지마다 이미지 한 장",
             selected = s.format == "jpg",
             onClick = { vm.updateSettings(s.copy(format = "jpg")) }
         )
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("JPEG export")
+        SectionTitle("JPEG 내보내기")
         Text(
-            "Quality: ${s.jpegQuality}% — 100% keeps maximum quality",
+            "품질: ${s.jpegQuality}% — 100%는 최고 품질 유지",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -211,20 +211,20 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             FilterChip(
                 selected = s.jpegColor,
                 onClick = { vm.updateSettings(s.copy(jpegColor = true)) },
-                label = { Text("Color") }
+                label = { Text("컬러") }
             )
             Spacer(Modifier.width(8.dp))
             FilterChip(
                 selected = !s.jpegColor,
                 onClick = { vm.updateSettings(s.copy(jpegColor = false)) },
-                label = { Text("Black & white") }
+                label = { Text("흑백") }
             )
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("PDF export")
+        SectionTitle("PDF 내보내기")
         Text(
-            "Page format — Fit to image matches each page's own aspect ratio (no letterboxing).",
+            "페이지 형식 — '이미지에 맞춤'은 각 페이지의 원래 비율을 그대로 사용합니다(여백 없음).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -240,7 +240,7 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Quality preset — higher DPI = sharper text, larger file.",
+            "품질 프리셋 — DPI가 높을수록 글자가 선명하고 파일이 커집니다.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -248,27 +248,27 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         com.docuscan.app.data.PdfQualityPreset.entries.forEach { q ->
             RadioRow(
                 label = q.label,
-                hint = "${q.targetDpi} dpi${if (q.forceGrayscale) ", grayscale" else ""}",
+                hint = "${q.targetDpi} dpi${if (q.forceGrayscale) ", 회색조" else ""}",
                 selected = s.pdfQuality == q.name,
                 onClick = { vm.updateSettings(s.copy(pdfQuality = q.name)) }
             )
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Inbox Mode")
+        SectionTitle("받은 문서함 모드")
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Automatically save every export to a folder you choose",
+                    "내보낸 파일을 지정한 폴더에 자동으로 저장",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (s.inboxEnabled && s.inboxUri.isNotBlank()) {
                     Text(
-                        "Folder set",
+                        "폴더 설정됨",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 2.dp)
@@ -288,19 +288,19 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         }
         if (s.inboxEnabled && s.inboxUri.isNotBlank()) {
             OutlinedButton(onClick = { inboxLauncher.launch(null) }) {
-                Text("Change folder")
+                Text("폴더 변경")
             }
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Accessibility Mode")
+        SectionTitle("접근성 모드")
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Spoken feedback and haptics; use the volume buttons as the shutter in the camera.",
+                    "음성 안내와 진동 피드백을 제공하며, 카메라에서 볼륨 버튼을 셔터로 사용합니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -312,36 +312,36 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Appearance")
+        SectionTitle("화면 테마")
         RadioRow(
-            label = "System",
-            hint = "Follow device theme",
+            label = "시스템",
+            hint = "기기 테마를 따름",
             selected = s.theme == "system",
             onClick = { vm.updateSettings(s.copy(theme = "system")) }
         )
         RadioRow(
-            label = "Light",
-            hint = "Always light",
+            label = "라이트",
+            hint = "항상 밝게",
             selected = s.theme == "light",
             onClick = { vm.updateSettings(s.copy(theme = "light")) }
         )
         RadioRow(
-            label = "Dark",
-            hint = "Always dark",
+            label = "다크",
+            hint = "항상 어둡게",
             selected = s.theme == "dark",
             onClick = { vm.updateSettings(s.copy(theme = "dark")) }
         )
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("Updates")
+        SectionTitle("업데이트")
         Text(
-            "DocuScan checks GitHub Releases for new versions when it starts.",
+            "도큐스캔은 시작할 때 GitHub 릴리스에서 새 버전을 확인합니다.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (vm.noUpdateFound) {
             Text(
-                "You're on the latest version.",
+                "최신 버전을 사용 중입니다.",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.padding(top = 4.dp)
@@ -351,7 +351,7 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
         val availableUpdate = vm.latestUpdate
         if (availableUpdate != null) {
             Button(onClick = { vm.openUpdateDialog() }) {
-                Text("Update to ${availableUpdate.versionName}")
+                Text("${availableUpdate.versionName} 버전으로 업데이트")
             }
         } else {
             OutlinedButton(
@@ -368,19 +368,19 @@ fun SettingsScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 },
                 enabled = !vm.updateChecking
             ) {
-                Text(if (vm.updateChecking) "Checking…" else "Check for updates")
+                Text(if (vm.updateChecking) "확인 중…" else "업데이트 확인")
             }
         }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        SectionTitle("About")
+        SectionTitle("정보")
         Row(Modifier.padding(vertical = 6.dp)) {
-            Text("Version", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text("버전", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
-            "DocuScan is a local-first document scanner: all scanning, filtering and export happens on your device. " +
-                "Your documents stay yours.",
+            "도큐스캔은 로컬 우선 문서 스캐너입니다. 스캔, 필터 적용, 내보내기가 모두 기기 안에서 이루어지며 " +
+                "문서는 오롯이 내 것으로 남습니다.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

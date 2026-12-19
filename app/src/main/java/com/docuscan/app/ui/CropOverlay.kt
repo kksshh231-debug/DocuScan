@@ -203,7 +203,7 @@ fun CropOverlay(
             return false
         }
         if (pts == null || pts.size != 4) {
-            hint = "Couldn't detect page edges — drag the corners or pick a size."
+            hint = "페이지 가장자리를 감지하지 못했습니다. 모서리를 드래그하거나 크기를 선택하세요."
             return false
         }
         for (i in 0..3) {
@@ -213,7 +213,7 @@ fun CropOverlay(
         for (i in 0..3) snapActive[i] = false
         snapHighlight = -1
         cropRevision++
-        hint = "Auto-detected the page edges — fine-tune if needed."
+        hint = "페이지 가장자리를 자동으로 감지했습니다. 필요하면 미세 조정하세요."
         return true
     }
 
@@ -254,7 +254,7 @@ fun CropOverlay(
         ) {
             setViewCorner(nearestCorner, x, y)
             lastDraggedCorner = nearestCorner
-            hint = "Corner moved to the tap."
+            hint = "탭한 위치로 모서리를 옮겼습니다."
             return
         }
 
@@ -289,7 +289,7 @@ fun CropOverlay(
             if (moved.applied) {
                 for (i in 0..3) setViewCorner(i, moved.xs[i], moved.ys[i])
                 lastDraggedCorner = -1
-                hint = "Nearest crop border moved to the tap."
+                hint = "가장 가까운 자르기 경계를 탭한 위치로 옮겼습니다."
                 return
             }
         }
@@ -298,7 +298,7 @@ fun CropOverlay(
         if (nearestCorner >= 0) {
             setViewCorner(nearestCorner, x, y)
             lastDraggedCorner = nearestCorner
-            hint = "Corner moved to the tap."
+            hint = "탭한 위치로 모서리를 옮겼습니다."
         }
     }
 
@@ -674,7 +674,7 @@ fun CropOverlay(
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            if (applyingCrop) "Straightening & warping…" else "Detecting page edges…",
+                            if (applyingCrop) "똑바로 펴고 변형하는 중…" else "페이지 가장자리 감지 중…",
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -696,7 +696,7 @@ fun CropOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    hint ?: "Drag corners or edges · edges snap to 90°",
+                    hint ?: "모서리나 변을 드래그하세요 · 변은 90°로 맞춰집니다",
                     color = Color.White.copy(alpha = 0.78f),
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center
@@ -721,7 +721,7 @@ fun CropOverlay(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Text("Rotate", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f))
+                    Text("회전", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f))
                     Surface(
                         onClick = { rotateRight() },
                         shape = androidx.compose.foundation.shape.CircleShape,
@@ -739,7 +739,7 @@ fun CropOverlay(
                     FilterChip(
                         selected = autoStraighten,
                         onClick = { autoStraighten = !autoStraighten },
-                        label = { Text("Straighten", color = Color.White) }
+                        label = { Text("똑바로 펴기", color = Color.White) }
                     )
                 }
 
@@ -766,10 +766,10 @@ fun CropOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onCancel) { Text("Cancel", color = Color.White) }
-                    TextButton(onClick = { reset(); hint = null }) { Text("Reset", color = Color.White) }
+                    TextButton(onClick = onCancel) { Text("취소", color = Color.White) }
+                    TextButton(onClick = { reset(); hint = null }) { Text("초기화", color = Color.White) }
                     TextButton(onClick = { applyCrop() }) {
-                        Text("Crop", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("자르기", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -779,15 +779,15 @@ fun CropOverlay(
     if (customDialog) {
         AlertDialog(
             onDismissRequest = { customDialog = false },
-            title = { Text("Custom aspect ratio") },
+            title = { Text("사용자 지정 비율") },
             text = {
                 Column {
-                    Text("Enter the short : long ratio (e.g. 0.71 for A4, 1.0 for square).")
+                    Text("짧은 변 : 긴 변 비율을 입력하세요 (예: A4는 0.71, 정사각형은 1.0).")
                     OutlinedTextField(
                         value = customRatioText,
                         onValueChange = { customRatioText = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
                         singleLine = true,
-                        label = { Text("Ratio") }
+                        label = { Text("비율") }
                     )
                 }
             },
@@ -799,10 +799,10 @@ fun CropOverlay(
                         aspectRatio = CropAspectRatio.CUSTOM
                         reshapeToRatio(if (ratio > 1.0) 1.0 / ratio else ratio)
                     }
-                }) { Text("Use") }
+                }) { Text("사용") }
             },
             dismissButton = {
-                TextButton(onClick = { customDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { customDialog = false }) { Text("취소") }
             }
         )
     }

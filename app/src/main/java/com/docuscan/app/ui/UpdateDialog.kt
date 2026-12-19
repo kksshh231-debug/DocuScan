@@ -69,14 +69,14 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = { if (stage != Stage.Downloading) onDismiss() },
-        title = { Text(if (stage == Stage.Ready) "Ready to install" else "Update available") },
+        title = { Text(if (stage == Stage.Ready) "설치 준비 완료" else "업데이트 있음") },
         text = {
             Column {
                 when (stage) {
                     Stage.Offer -> {
                         Text(
-                            "DocuScan ${info.versionName} is available — you have " +
-                                "${BuildConfig.VERSION_NAME}."
+                            "도큐스캔 ${info.versionName} 버전을 사용할 수 있습니다. 현재 버전은 " +
+                                "${BuildConfig.VERSION_NAME}입니다."
                         )
                         if (info.notes.isNotBlank()) {
                             Spacer(Modifier.height(10.dp))
@@ -91,7 +91,7 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                         }
                     }
                     Stage.Downloading -> {
-                        Text("Downloading DocuScan ${info.versionName}…")
+                        Text("도큐스캔 ${info.versionName} 다운로드 중…")
                         Spacer(Modifier.height(12.dp))
                         if (progress >= 0f) {
                             LinearProgressIndicator(
@@ -110,12 +110,12 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                     }
                     Stage.Ready -> {
                         Text(
-                            "The download is done. Allow DocuScan to install this update, then " +
-                                "tap Install to finish."
+                            "다운로드가 완료되었습니다. 도큐스캔의 업데이트 설치를 허용한 뒤 " +
+                                "'설치'를 눌러 마무리하세요."
                         )
                     }
                     Stage.Failed -> {
-                        Text("The download failed. Try again, or get the APK from the release page.")
+                        Text("다운로드에 실패했습니다. 다시 시도하거나 릴리스 페이지에서 APK를 받아 주세요.")
                         error?.let {
                             Spacer(Modifier.height(8.dp))
                             Text(
@@ -130,8 +130,8 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
         },
         confirmButton = {
             when (stage) {
-                Stage.Offer, Stage.Failed -> Button(onClick = { startDownload() }) { Text("Update") }
-                Stage.Downloading -> Button(onClick = {}, enabled = false) { Text("Downloading…") }
+                Stage.Offer, Stage.Failed -> Button(onClick = { startDownload() }) { Text("업데이트") }
+                Stage.Downloading -> Button(onClick = {}, enabled = false) { Text("다운로드 중…") }
                 Stage.Ready -> Button(onClick = {
                     val apk = apkFile
                     if (apk != null && ApkInstaller.canInstall(context)) {
@@ -139,15 +139,15 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                     } else {
                         ApkInstaller.openInstallPermissionSettings(context)
                     }
-                }) { Text("Install") }
+                }) { Text("설치") }
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { ApkInstaller.openReleasePage(context, info.releasePageUrl) }) {
-                    Text("Release page")
+                    Text("릴리스 페이지")
                 }
-                TextButton(onClick = onDismiss, enabled = stage != Stage.Downloading) { Text("Later") }
+                TextButton(onClick = onDismiss, enabled = stage != Stage.Downloading) { Text("나중에") }
             }
         }
     )

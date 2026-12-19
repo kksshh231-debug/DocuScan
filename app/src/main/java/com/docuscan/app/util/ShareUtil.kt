@@ -16,7 +16,7 @@ object ShareUtil {
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "Share"))
+            context.startActivity(Intent.createChooser(intent, "공유"))
         } catch (e: Exception) {
         }
     }
@@ -28,7 +28,7 @@ object ShareUtil {
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "Share"))
+            context.startActivity(Intent.createChooser(intent, "공유"))
         } catch (e: Exception) {
         }
     }

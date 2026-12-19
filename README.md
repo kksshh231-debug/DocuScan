@@ -42,7 +42,7 @@ Scanning, filtering and export all happen **on-device** — no accounts and no u
 
 ## Download
 
-Grab the latest signed APK from the [Releases](https://github.com/codegeasse1/DocuScan/releases) tab — every push to `main` is auto-built and released by GitHub Actions.
+Grab the latest signed APK from the [Releases](https://github.com/kksshh231-debug/DocuScan/releases) tab — every push to `main` is auto-built and released by GitHub Actions.
 
 > Releases are signed with DocuScan's shared signing key, so a new build installs **over** the previous one — no uninstall needed. Installs from before the shared key was introduced need a one-time uninstall.
 >

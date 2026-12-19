@@ -84,7 +84,7 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                     uris.mapNotNull { BitmapUtil.loadFromUri(context, it, DocViewModel.MAX_IMPORT_DIM) }
                 }
                 if (bitmaps.isNotEmpty()) vm.addBitmaps(bitmaps)
-                else snackbar.showSnackbar("Couldn't load those images")
+                else snackbar.showSnackbar("이미지를 불러올 수 없습니다")
             }
         }
     }
@@ -116,10 +116,10 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 importingPdf = false
                 importCancel = null
                 if (importedPages.isNotEmpty()) {
-                    snackbar.showSnackbar("Imported ${importedPages.size} page${if (importedPages.size > 1) "s" else ""} from PDF")
+                    snackbar.showSnackbar("PDF에서 ${importedPages.size}페이지를 가져왔습니다")
                     vm.commitImportedPages(importedPages)
                 } else {
-                    snackbar.showSnackbar("Couldn't read that PDF")
+                    snackbar.showSnackbar("PDF를 읽을 수 없습니다")
                 }
             }
         }
@@ -130,12 +130,12 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
     if (importingPdf) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Importing PDF…") },
+            title = { Text("PDF 가져오는 중…") },
             text = {
                 Column {
                     val tot = importTot.coerceAtLeast(1)
                     val prog = if (importTot > 0) (importCur.toFloat() / tot).coerceIn(0f, 1f) else 0f
-                    Text(if (importTot > 0) "Page $importCur of $importTot" else "Opening PDF…")
+                    Text(if (importTot > 0) "$importCur / $importTot 페이지" else "PDF 여는 중…")
                     Spacer(Modifier.height(10.dp))
                     if (importTot > 0) {
                         LinearProgressIndicator(progress = { prog }, modifier = Modifier.fillMaxWidth())
@@ -146,7 +146,7 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { importCancel?.set(true) }) { Text("Cancel") }
+                TextButton(onClick = { importCancel?.set(true) }) { Text("취소") }
             }
         )
     }
@@ -174,9 +174,9 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text("DocuScan", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("도큐스캔", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
-                    "Pro document & book scanner",
+                    "전문가용 문서·책 스캐너",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -197,19 +197,19 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            vm.documentTitle.ifBlank { "Active Scan" },
+                            vm.documentTitle.ifBlank { "진행 중인 스캔" },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                         Text(
-                            "${vm.pages.size} page${if (vm.pages.size > 1) "s" else ""} ready in draft",
+                            "임시 저장된 ${vm.pages.size}페이지",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                         )
                     }
-                    TextButton(onClick = { vm.newDoc() }) { Text("Discard") }
-                    Button(onClick = { vm.openEditor() }) { Text("Resume") }
+                    TextButton(onClick = { vm.newDoc() }) { Text("삭제") }
+                    Button(onClick = { vm.openEditor() }) { Text("이어서 작업") }
                 }
             }
         }
@@ -241,7 +241,7 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
             OutlinedButton(onClick = { pdfLauncher.launch(arrayOf("application/pdf")) }) {
                 Icon(AppIcons.Gallery, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Import PDF")
+                Text("PDF 가져오기")
             }
         }
 
@@ -253,9 +253,9 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Recent", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("최근 문서", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 TextButton(onClick = { vm.selectTab(Tab.Documents) }) {
-                    Text("View all")
+                    Text("모두 보기")
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -284,8 +284,8 @@ fun HomeScreen(vm: DocViewModel, snackbar: SnackbarHostState) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "Live edge tracking, sub-pixel perspective straightening, shadow-removing scanner filters " +
-                        "(Natural, Enhanced, Clean Text, Sauvola B&W), 2-page book split, and streaming PDF export for 10,000+ pages.",
+                    "실시간 가장자리 추적, 서브픽셀 단위 원근 보정, 그림자를 지우는 스캐너 필터 " +
+                        "(자연스럽게, 선명하게, 텍스트 정리, 소볼라 흑백), 책 2쪽 분할, 1만 페이지 이상도 가능한 스트리밍 PDF 내보내기를 지원합니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -312,13 +312,13 @@ private fun HeroCard(
             .padding(20.dp)
     ) {
         Text(
-            "Scan a document",
+            "문서 스캔",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onPrimary,
             fontWeight = FontWeight.Bold
         )
         Text(
-            "Auto-crop • Perspective flatten • Photocopier filters • PDF/JPG",
+            "자동 자르기 • 원근 보정 • 복사기 필터 • PDF/JPG",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
         )
@@ -335,7 +335,7 @@ private fun HeroCard(
             ) {
                 Icon(AppIcons.Camera, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Single", maxLines = 1, softWrap = false)
+                Text("한 장", maxLines = 1, softWrap = false)
             }
             Button(
                 onClick = onBookBatchScan,
@@ -348,7 +348,7 @@ private fun HeroCard(
             ) {
                 Icon(AppIcons.Ocr, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Batch Book", maxLines = 1, softWrap = false)
+                Text("책 연속 스캔", maxLines = 1, softWrap = false)
             }
             Button(
                 onClick = onGallery,
@@ -361,7 +361,7 @@ private fun HeroCard(
             ) {
                 Icon(AppIcons.Gallery, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Gallery", maxLines = 1, softWrap = false)
+                Text("갤러리", maxLines = 1, softWrap = false)
             }
         }
     }
@@ -392,7 +392,7 @@ private fun RecentDocCard(doc: DocRecord, onClick: () -> Unit) {
                     maxLines = 1
                 )
                 Text(
-                    fmt.format(Date(doc.timestamp)) + " • " + doc.pageCount + "p",
+                    fmt.format(Date(doc.timestamp)) + " • " + doc.pageCount + "쪽",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -403,5 +403,5 @@ private fun RecentDocCard(doc: DocRecord, onClick: () -> Unit) {
 
 @Composable
 private fun rememberFormat(): SimpleDateFormat {
-    return remember { SimpleDateFormat("MMM d", Locale.US) }
+    return remember { SimpleDateFormat("M월 d일", Locale.KOREA) }
 }

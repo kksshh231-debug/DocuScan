@@ -8,10 +8,10 @@ package com.docuscan.app.data
  * chosen paper size.
  */
 enum class PageFormat(val label: String) {
-    FIT_TO_IMAGE("Fit to image"),
+    FIT_TO_IMAGE("이미지에 맞춤"),
     A4("A4"),
-    US_LETTER("US Letter"),
-    LEGAL("Legal");
+    US_LETTER("US 레터"),
+    LEGAL("리걸");
 
     val isFixed: Boolean get() = this != FIT_TO_IMAGE
 
@@ -52,10 +52,10 @@ enum class PageFormat(val label: String) {
  * Each defines a target DPI and whether output should be forced to grayscale.
  */
 enum class PdfQualityPreset(val label: String, val targetDpi: Int, val forceGrayscale: Boolean) {
-    HIGH("High (300 dpi)", 300, false),
-    STANDARD("Standard (200 dpi)", 200, false),
-    SMALL("Small (150 dpi)", 150, false),
-    VERY_SMALL("Very small (110 dpi)", 110, false);
+    HIGH("높음 (300 dpi)", 300, false),
+    STANDARD("표준 (200 dpi)", 200, false),
+    SMALL("작게 (150 dpi)", 150, false),
+    VERY_SMALL("매우 작게 (110 dpi)", 110, false);
 
     companion object {
         fun fromName(name: String?, def: PdfQualityPreset): PdfQualityPreset =
